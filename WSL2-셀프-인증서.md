@@ -22,7 +22,10 @@ openssl req -text -noout -in rootCA.csr
 ## CA CRT 생성
 
 ```sh
-openssl x509 -req -in rootCA.csr -signkey rootCA.key -out rootCA.crt
+openssl x509 -days 36500 -req -in rootCA.csr -signkey rootCA.key -out rootCA.crt
+
+# 확인
+openssl x509 -text -noout -in rootCA.crt
 ```
 
 ## 서버용 private key 생성
