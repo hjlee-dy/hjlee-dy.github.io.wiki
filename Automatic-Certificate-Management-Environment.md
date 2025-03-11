@@ -5,45 +5,69 @@
 # SELF 인증서
 
 ## CA(Certificate Authority) private key 생성
+
+```sh
 openssl genrsa -out rootCA.key 4096
+```
 
 ## CA CSR(Certificate Signing Request) 생성
+
+```sh
 openssl req -new -key rootCA.key -out rootCA.csr
+```
 
 ## CA CRT 생성
+
+```sh
 openssl x509 -req -in rootCA.csr -signkey rootCA.key -out rootCA.crt
+```
 
 ## 서버용 private key 생성
+
+```sh
 openssl genrsa -out COMSOL-WS.key 4096
+```
 
 ## 서버용 CSR 생성
-openssl req -new -key COMSOL-WS.key -out COMSOL-WS.csr
 
+```sh
+openssl req -new -key COMSOL-WS.key -out COMSOL-WS.csr
+```
 
 ## 서버용 CRT 생성
 
+```sh
 openssl x509 -req -in COMSOL-WS.csr -CA rootCA.crt -CAkey rootCA.key -CAcreateserial -out COMSOL-WS.crt 
-
+```
 
 
 ## WSL2 Ubuntu 인증서 적용
 
+```sh
 sudo docker cp COMSOL-WS.crt gitlab-ce:/etc/gitlab/ssl/COMSOL-WS.crt
 sudo docker cp COMSOL-WS.key gitlab-ce:/etc/gitlab/ssl/COMSOL-WS.key
+```
 
-docker-compose.yaml
+`docker-compose.yaml`
+```yaml
 nginx['enable'] = true
 nginx['ssl_certificate']=/etc/gitlab/ssl/COMSOL-WS.crt
 nginx['ssl_certificate_key']=/etc/gitlab/ssl/COMSOL-WS.crt
+```
 
+```sh
 sudo docker exec -it gitlab-ce gitlab-ctl reconfigure
 sudo docker restart gitlab-ce
+```
 
+```
 /etc/hosts
-127.0.
+127.0.0.1 COMSOL-WS.local
+```
 
 ## 정보
 
+```
 Country Name (2 letter code) [AU]:KR
 State or Province Name (full name) [Some-State]:Busan
 Locality Name (eg, city) []:Gangseo-gu
@@ -51,3 +75,4 @@ Organization Name (eg, company) [Internet Widgits Pty Ltd]:Daeyang Electric Co.,
 Organizational Unit Name (eg, section) []:Maritime Business Team
 Common Name (e.g. server FQDN or YOUR name) []:*.comsol-ws.local
 Email Address []:maritime-business-team@daeyang.co.kr
+```
