@@ -14,6 +14,7 @@ openssl genrsa -out rootCA.key 4096
 
 ```sh
 openssl req -new -key rootCA.key -out rootCA.csr
+openssl req -new -key rootCA.key -out rootCA.csr -subj "/CN=comsol-ws.local" -extensions v3_ca
 
 # 확인
 openssl req -text -noout -in rootCA.csr
@@ -22,7 +23,7 @@ openssl req -text -noout -in rootCA.csr
 ## CA CRT 생성
 
 ```sh
-openssl x509 -days 36500 -req -in rootCA.csr -signkey rootCA.key -out rootCA.crt
+openssl x509 -days 36500 -req -in rootCA.csr -signkey rootCA.key -out rootCA.crt -subj "/CN=comsol-ws.local"
 
 # 확인
 openssl x509 -text -noout -in rootCA.crt
@@ -37,15 +38,28 @@ openssl genrsa -out COMSOL-WS.key 4096
 ## 서버용 CSR 생성
 
 ```sh
+openssl req -new -key COMSOL-WS.key -out COMSOL-WS.csr -subj "/CN=comsol-ws.local" -extensions v3_req -extfile req_comsol-ws.ini
 openssl req -new -key COMSOL-WS.key -out COMSOL-WS.csr -subj "/CN=comsol-ws.local" --addtext "subjectAltName=DNS:*.comsol-ws.local,DNS:comsol-ws.local"
 openssl req -new -key COMSOL-WS.key -out COMSOL-WS.csr -config COMSOL-WS.ini
+
+openssl req -text -noout -in COMSOL-WS.csr
+```
+
+`req_comsol-ws.ini`
+
+```
+[ v3_req ]
+subjectAltName=DNS:*.comsol-ws.local,DNS:comsol-ws.local
 ```
 
 ## 서버용 CRT 생성
 
 ```sh
-openssl x509 -req -in COMSOL-WS.csr -CA rootCA.crt -CAkey rootCA.key -CAcreateserial -out COMSOL-WS.crt -config COMSOL-WS.ini
+openssl x509 -days 36500 -req -in COMSOL-WS.csr -CA rootCA.crt -CAkey rootCA.key -CAcreateserial -out COMSOL-WS.crt -subj "/CN=comsol-ws.local" -extensions v3_req -extfile req_comsol-ws.ini
+openssl x509 -days 36500 -req -in COMSOL-WS.csr -CA rootCA.crt -CAkey rootCA.key -CAcreateserial -out COMSOL-WS.crt -config COMSOL-WS.ini
 openssl x509 -req -in COMSOL-WS.csr -CA rootCA.crt -CAkey rootCA.key -CAcreateserial -out COMSOL-WS.crt -extfile COMSOL-WS.ini
+
+openssl x509 -text -noout -in COMSOL-WS.crt
 ```
 
 .cnf
