@@ -32,12 +32,44 @@ openssl genrsa -out COMSOL-WS.key 4096
 
 ```sh
 openssl req -new -key COMSOL-WS.key -out COMSOL-WS.csr -subj "/CN=comsol-ws.local" --addtext "subjectAltName=DNS:*.comsol-ws.local,DNS:comsol-ws.local"
+openssl req -new -key COMSOL-WS.key -out COMSOL-WS.csr -config COMSOL-WS.ini
 ```
 
 ## 서버용 CRT 생성
 
 ```sh
-openssl x509 -req -in COMSOL-WS.csr -CA rootCA.crt -CAkey rootCA.key -CAcreateserial -out COMSOL-WS.crt 
+openssl x509 -req -in COMSOL-WS.csr -CA rootCA.crt -CAkey rootCA.key -CAcreateserial -out COMSOL-WS.crt -config COMSOL-WS.ini
+openssl x509 -req -in COMSOL-WS.csr -CA rootCA.crt -CAkey rootCA.key -CAcreateserial -out COMSOL-WS.crt -extfile COMSOL-WS.ini
+```
+
+.cnf
+
+```text
+[ req ]
+default_bits            = 4096
+distinguished_name      = comsol-ws.local
+attributes              = req_attributes
+x509_extensions         = v3_ca # 자체 서명 인증서 생성 시 필요
+req_extensions          = v3_req # CSR 생성 시 필요
+string_mask             = utf8only
+prompt                  = no
+
+[ comsol-ws.local ]
+countryName             = KR
+stateOrProvinceName     = Busan
+organizationName        = Maritime Business Team
+commonName              = comsol-ws.local
+
+[ req_attributes ]
+
+[ v3_ca ]
+subjectAltName = DNS:*.comsol-ws.local, DNS:comsol-ws.local
+basicConstraints = CA:TRUE
+default_days = 36500
+
+[ v3_req ]
+subjectAltName = DNS:*.comsol-ws.local, DNS:comsol-ws.local
+default_days = 36500
 ```
 
 
