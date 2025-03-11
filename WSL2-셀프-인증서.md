@@ -14,6 +14,9 @@ openssl genrsa -out rootCA.key 4096
 
 ```sh
 openssl req -new -key rootCA.key -out rootCA.csr
+
+# 확인
+openssl req -text -noout -in rootCA.csr
 ```
 
 ## CA CRT 생성
