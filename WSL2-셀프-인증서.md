@@ -31,7 +31,7 @@ openssl genrsa -out COMSOL-WS.key 4096
 ## 서버용 CSR 생성
 
 ```sh
-openssl req -new -key COMSOL-WS.key -out COMSOL-WS.csr
+openssl req -new -key COMSOL-WS.key -out COMSOL-WS.csr -subj "/CN=comsol-ws.local" --addtext "subjectAltName=DNS:*.comsol-ws.local,DNS:comsol-ws.local"
 ```
 
 ## 서버용 CRT 생성
